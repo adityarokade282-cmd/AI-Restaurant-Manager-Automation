@@ -1,0 +1,607 @@
+{
+  "name": "AI Restaurant Manager",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "20188daa-28c8-4713-9aa2-79818102c260",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f101",
+              "name": "restaurantName",
+              "value": "My Restaurant",
+              "type": "string"
+            },
+            {
+              "id": "f102",
+              "name": "orderId",
+              "value": "ORD-1001",
+              "type": "string"
+            },
+            {
+              "id": "f103",
+              "name": "customerName",
+              "value": "Rahul",
+              "type": "string"
+            },
+            {
+              "id": "f104",
+              "name": "orderItems",
+              "value": "[{\"item\":\"Paneer Butter Masala\",\"quantity\":2,\"price\":220},{\"item\":\"Butter Naan\",\"quantity\":4,\"price\":40},{\"item\":\"Cold Coffee\",\"quantity\":1,\"price\":90}]",
+              "type": "string"
+            },
+            {
+              "id": "f105",
+              "name": "taxRate",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "f106",
+              "name": "inventory",
+              "value": "[{\"item\":\"Paneer\",\"stock\":3,\"minimumStock\":5},{\"item\":\"Naan Dough\",\"stock\":18,\"minimumStock\":8},{\"item\":\"Coffee\",\"stock\":2,\"minimumStock\":4}]",
+              "type": "string"
+            },
+            {
+              "id": "f107",
+              "name": "paymentStatus",
+              "value": "Paid",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "49ea6fdf-aa47-47aa-988e-39a670e1fa0d",
+      "name": "Restaurant Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\n// Parse Order Items\nconst items = typeof data.orderItems === 'string'\n  ? JSON.parse(data.orderItems)\n  : data.orderItems;\n\n// Parse Inventory\nconst inventory = typeof data.inventory === 'string'\n  ? JSON.parse(data.inventory)\n  : data.inventory;\n\n// Calculate Subtotal\nconst subtotal = items.reduce((sum, item) => {\n  return sum + (Number(item.quantity) * Number(item.price));\n}, 0);\n\n// Calculate Tax\nconst tax = Number((subtotal * Number(data.taxRate || 0) / 100).toFixed(2));\n\n// Calculate Total\nconst total = Number((subtotal + tax).toFixed(2));\n\n// Check Low Stock\nconst lowStockItems = inventory\n  .filter(item => Number(item.stock) <= Number(item.minimumStock))\n  .map(item => ({\n    item: item.item,\n    currentStock: item.stock,\n    minimumStock: item.minimumStock,\n    status: \"Restock Required\"\n  }));\n\n// Final Output\nreturn [{\n  json: {\n    restaurantName: data.restaurantName,\n    orderId: data.orderId,\n    customerName: data.customerName,\n    items: items,\n    subtotal: Number(subtotal.toFixed(2)),\n    taxRate: Number(data.taxRate || 0),\n    tax: tax,\n    total: total,\n    paymentStatus: data.paymentStatus,\n    lowStockItems: lowStockItems,\n    orderStatus: \"Processed\"\n  }\n}];"
+      },
+      "id": "39a8d4e9-65c1-4826-941e-fab95c428d96",
+      "name": "AI Restaurant Manager Logic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1guzwuvKaeaZs5ODC-yuaYwF3Ny1kIxNb9l49zf-w7U8",
+          "mode": "list",
+          "cachedResultName": "AI Restaurant Manager",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1guzwuvKaeaZs5ODC-yuaYwF3Ny1kIxNb9l49zf-w7U8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1185649278,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1guzwuvKaeaZs5ODC-yuaYwF3Ny1kIxNb9l49zf-w7U8/edit#gid=1185649278"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "restaurantName",
+              "displayName": "restaurantName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "orderId",
+              "displayName": "orderId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customerName",
+              "displayName": "customerName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "items",
+              "displayName": "items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "taxRate",
+              "displayName": "taxRate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tax",
+              "displayName": "tax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "paymentStatus",
+              "displayName": "paymentStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lowStockItems",
+              "displayName": "lowStockItems",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "orderStatus",
+              "displayName": "orderStatus",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        688,
+        0
+      ],
+      "id": "bc78d6cf-e5a2-4a06-bb40-04161a2637e8",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RyKnlzIYH4mRml6u",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a0812533-57b1-4c69-a0b7-dc6e6f8ee631",
+              "leftValue": "={{ $('AI Restaurant Manager Logic').first().json.lowStockItems.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        912,
+        0
+      ],
+      "id": "32b0ace2-cd70-4527-a4ff-8aa1e4ecac8b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nconst lowStockItems = data.lowStockItems || [];\n\nconst alertMessage = lowStockItems.map(item =>\n  `${item.item}: Stock ${item.currentStock}, Minimum Required ${item.minimumStock}`\n).join('\\n');\n\nreturn [{\n  json: {\n    restaurantName: data.restaurantName,\n    alertType: \"LOW STOCK ALERT\",\n    message: `⚠️ LOW STOCK ALERT\\nRestaurant: ${data.restaurantName}\\n\\n${alertMessage}`,\n    lowStockItems\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        -96
+      ],
+      "id": "789d56af-f7ef-4f42-9804-d4dd34174a3f",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1guzwuvKaeaZs5ODC-yuaYwF3Ny1kIxNb9l49zf-w7U8",
+          "mode": "list",
+          "cachedResultName": "AI Restaurant Manager",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1guzwuvKaeaZs5ODC-yuaYwF3Ny1kIxNb9l49zf-w7U8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1370943511,
+          "mode": "list",
+          "cachedResultName": "Inventory Alerts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1guzwuvKaeaZs5ODC-yuaYwF3Ny1kIxNb9l49zf-w7U8/edit#gid=1370943511"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "restaurantName",
+              "displayName": "restaurantName",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "alertType",
+              "displayName": "alertType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lowStockItems",
+              "displayName": "lowStockItems",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1360,
+        -96
+      ],
+      "id": "c7b13f71-223d-4b1a-96cd-8be53287dc3e",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RyKnlzIYH4mRml6u",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1guzwuvKaeaZs5ODC-yuaYwF3Ny1kIxNb9l49zf-w7U8",
+          "mode": "list",
+          "cachedResultName": "AI Restaurant Manager",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1guzwuvKaeaZs5ODC-yuaYwF3Ny1kIxNb9l49zf-w7U8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1185649278,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1guzwuvKaeaZs5ODC-yuaYwF3Ny1kIxNb9l49zf-w7U8/edit#gid=1185649278"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1584,
+        -96
+      ],
+      "id": "bb773f0b-2b68-48f3-a426-dfbdedb1f5be",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RyKnlzIYH4mRml6u",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const orders = $input.all().map(item => item.json);\n\nconst totalOrders = orders.length;\n\nconst totalRevenue = orders.reduce(\n  (sum, order) => sum + Number(order.total || 0), 0\n);\n\nconst totalTax = orders.reduce(\n  (sum, order) => sum + Number(order.tax || 0), 0\n);\n\nconst paidOrders = orders.filter(\n  order => String(order.paymentStatus).toLowerCase() === 'paid'\n);\n\nconst pendingOrders = orders.filter(\n  order => String(order.paymentStatus).toLowerCase() === 'pending'\n);\n\nconst paidRevenue = paidOrders.reduce(\n  (sum, order) => sum + Number(order.total || 0), 0\n);\n\nreturn [{\n  json: {\n    reportType: \"Restaurant Sales Summary\",\n    totalOrders,\n    totalRevenue,\n    totalTax,\n    paidOrders: paidOrders.length,\n    pendingOrders: pendingOrders.length,\n    paidRevenue,\n    reportStatus: \"Generated Successfully\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        -96
+      ],
+      "id": "190cac12-80d9-413b-8eae-f037eb147aa8",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1guzwuvKaeaZs5ODC-yuaYwF3Ny1kIxNb9l49zf-w7U8",
+          "mode": "list",
+          "cachedResultName": "AI Restaurant Manager",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1guzwuvKaeaZs5ODC-yuaYwF3Ny1kIxNb9l49zf-w7U8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1754783569,
+          "mode": "list",
+          "cachedResultName": "Sheet4",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1guzwuvKaeaZs5ODC-yuaYwF3Ny1kIxNb9l49zf-w7U8/edit#gid=1754783569"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2032,
+        -96
+      ],
+      "id": "5da6d74e-253d-48d5-9fd4-a935481222a0",
+      "name": "Append row in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RyKnlzIYH4mRml6u",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "adityarokade2004@gmail.com",
+        "subject": "AI Restaurant Daily Report",
+        "message": "=AI RESTAURANT DAILY REPORT\n\nTotal Orders: {{$json.totalOrders}}\n\nTotal Revenue: ₹{{$json.totalRevenue}}\n\nTotal Tax: ₹{{$json.totalTax}}\n\nPaid Orders: {{$json.paidOrders}}\n\nPending Orders: {{$json.pendingOrders}}\n\nReport Status: {{$json.reportStatus}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2256,
+        -96
+      ],
+      "id": "57d7e5ce-6f8c-44ee-8fc8-0cc5c2849cf1",
+      "name": "Send a message",
+      "webhookId": "64691b7a-6096-40d6-b461-90e5bf12e9f0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EeOe1z9rx44N47us",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Restaurant Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restaurant Data": {
+      "main": [
+        [
+          {
+            "node": "AI Restaurant Manager Logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Restaurant Manager Logic": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet2": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a7296b19-97bf-4fc2-93be-b898499f4195",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9bb2ab1a49ba4c0e99e4ae77b8db58c1d20e1956a20674e9e0f719996a88fe56"
+  },
+  "nodeGroups": [],
+  "id": "OOfc6BiBlrWGvfYf",
+  "tags": []
+}
